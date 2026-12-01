@@ -71,3 +71,28 @@
 .avisos-gestao h2 svg { color: var(--aviso-texto); flex: none; }
 .avisos-gestao .linha-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .avisos-gestao .selo-lancamento { white-space: nowrap; }
+
+/* Por onde começar: tarefas numa ordem só */
+.por-onde-comecar .linha-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.alternar-minhas { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--texto-suave); cursor: pointer; }
+.urgentes-explica { font-size: 0.85rem; margin: 0; }
+.lista-urgentes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.lista-urgentes li { --cor-urgencia: var(--texto-suave); }
+.lista-urgentes li.urgente-agora { --cor-urgencia: var(--erro); }
+.lista-urgentes li.urgente-hoje { --cor-urgencia: #b87900; }
+[data-theme='escuro'] .lista-urgentes li.urgente-hoje { --cor-urgencia: #f2b84b; }
+.faixa-urgencia { display: block; margin: 14px 0 4px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cor-urgencia); }
+.lista-urgentes li:first-child .faixa-urgencia { margin-top: 4px; }
+.lista-urgentes a { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-left: 3px solid var(--cor-urgencia); border-radius: 0 8px 8px 0; }
+.lista-urgentes a:hover { background: var(--realce); }
+.lista-urgentes a:hover .minha-tarefa-titulo { text-decoration: underline; text-underline-offset: 3px; }
+.urgente-numero { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--realce); font-weight: 800; font-variant-numeric: tabular-nums; }
+.lista-urgentes li:first-child .urgente-numero { background: var(--destaque); color: var(--destaque-texto); }
+.urgente-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.urgente-texto .minha-tarefa-titulo { white-space: normal; }
+.urgente-detalhes { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; font-size: 0.8rem; color: var(--texto-suave); }
+.urgente-cliente { display: inline-flex; align-items: center; gap: 6px; }
+.urgente-motivo { font-weight: 600; color: var(--cor-urgencia); }
+.selo-prioridade { padding: 1px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: var(--realce); color: var(--texto); }
+.selo-prioridade.prioridade-urgente { background: var(--erro-fundo); color: var(--erro); }
+.por-onde-comecar > .botao { align-self: flex-start; }

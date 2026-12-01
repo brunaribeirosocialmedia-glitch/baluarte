@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../contexts/AuthContext'
-import { formatarData, formatarHora, hojeISO, paraISO, situacaoPrazo, situacaoTarefa } from '../lib/datas'
+import { deISO, formatarData, formatarHora, hojeISO, paraISO, situacaoPrazo, situacaoTarefa } from '../lib/datas'
+import { PRIORIDADES } from '../lib/cores'
 import { buscarMeta, competenciaDe, fechadoNoMes, ritmoEsperado } from '../lib/metas'
 import BarraMeta from '../components/BarraMeta'
 import Icone from '../components/Icone'
@@ -78,6 +79,124 @@ function TarefasAgencia({ clientes }) {
             })}
           </ul>
         </>
+      )}
+    </section>
+  )
+}
+
+// ── Por onde começar: as tarefas em aberto numa ordem só, da mais urgente para a menos ──
+// Pontos pelo prazo (atrasada > hoje > amanhã > esta semana) somados aos da prioridade.
+// Assim uma tarefa urgente sem prazo passa à frente de uma comum que vence daqui a 5 dias.
+const PONTOS_PRIORIDADE = { urgente: 45, alta: 25, media: 5, baixa: 0 }
+const MOSTRAR_URGENTES = 7
+const CHAVE_SO_MINHAS = 'compasso-urgentes-so-minhas'
+
+function diasAte(prazo) {
+  const hoje = deISO(hojeISO())
+  return Math.round((deISO(prazo) - hoje) / 86400000)
+}
+
+function avaliarUrgencia(t) {
+  const dias = t.prazo ? diasAte(t.prazo) : null
+  let pontos = 0
+  let motivo = 'Sem prazo'
+  let faixa = 'semana'
+  if (dias !== null) {
+    if (dias < 0) { pontos = 100 + Math.min(-dias, 30); motivo = `Atrasada há ${-dias} dia${dias === -1 ? '' : 's'}`; faixa = 'agora' }
+    else if (dias === 0) { pontos = 90; motivo = 'Vence hoje'; faixa = 'hoje' }
+    else if (dias === 1) { pontos = 70; motivo = 'Vence amanhã' }
+    else if (dias <= 3) { pontos = 55; motivo = `Vence em ${dias} dias` }
+    else if (dias <= 7) { pontos = 40; motivo = `Vence ${formatarData(t.prazo, { weekday: 'short', day: 'numeric' })}` }
+    else { pontos = 10; motivo = `Vence ${formatarData(t.prazo)}` }
+  }
+  pontos += PONTOS_PRIORIDADE[t.prioridade] || 0
+  if (t.prioridade === 'urgente' && faixa === 'semana') faixa = 'agora'
+  // Só entra o que vence em até 7 dias ou foi marcado como alta/urgente
+  const entra = (dias !== null && dias <= 7) || ['alta', 'urgente'].includes(t.prioridade)
+  return { ...t, pontos, motivo, faixa, entra }
+}
+
+const FAIXAS = {
+  agora: 'Faça primeiro',
+  hoje: 'Ainda hoje',
+  semana: 'Na sequência',
+}
+
+function lerSoMinhas() {
+  try { return localStorage.getItem(CHAVE_SO_MINHAS) === '1' } catch { return false }
+}
+
+function PorOndeComecar({ usuarioId }) {
+  const [tarefas, setTarefas] = useState(null)
+  const [soMinhas, setSoMinhas] = useState(lerSoMinhas)
+  const [verTodas, setVerTodas] = useState(false)
+
+  useEffect(() => {
+    supabase.from('tarefas')
+      .select('id, titulo, prazo, prioridade, responsavel_id, cliente_id, clientes(nome, cor)')
+      .is('concluida_em', null)
+      .then(({ data }) => setTarefas(data || []))
+  }, [])
+
+  function alternarSoMinhas() {
+    const novo = !soMinhas
+    setSoMinhas(novo)
+    try { localStorage.setItem(CHAVE_SO_MINHAS, novo ? '1' : '0') } catch { /* sem armazenamento: só vale nesta visita */ }
+  }
+
+  if (!tarefas) return <section className="cartao secao"><h2>Por onde começar</h2><p className="texto-suave">Carregando…</p></section>
+
+  const ordenadas = tarefas
+    .filter((t) => !soMinhas || t.responsavel_id === usuarioId)
+    .map(avaliarUrgencia)
+    .filter((t) => t.entra)
+    .sort((a, b) => b.pontos - a.pontos || (a.prazo || '9').localeCompare(b.prazo || '9') || a.titulo.localeCompare(b.titulo))
+  const visiveis = verTodas ? ordenadas : ordenadas.slice(0, MOSTRAR_URGENTES)
+
+  return (
+    <section className="cartao secao por-onde-comecar">
+      <div className="linha-topo">
+        <h2>Por onde começar</h2>
+        <label className="alternar-minhas">
+          <input type="checkbox" checked={soMinhas} onChange={alternarSoMinhas} /> Só as minhas
+        </label>
+      </div>
+      <p className="texto-suave urgentes-explica">Uma de cada vez, de cima para baixo. A ordem junta o prazo e a prioridade de cada tarefa.</p>
+
+      {ordenadas.length === 0 ? (
+        <p className="texto-suave">Nada vence nos próximos 7 dias e não há tarefa alta ou urgente. Pode escolher com calma.</p>
+      ) : (
+        <ol className="lista-urgentes">
+          {visiveis.map((t, i) => {
+            const novaFaixa = i === 0 || visiveis[i - 1].faixa !== t.faixa
+            return (
+              <li key={t.id} className={`urgente-${t.faixa}`}>
+                {novaFaixa && <span className="faixa-urgencia">{FAIXAS[t.faixa]}</span>}
+                <Link to={`/clientes/${t.cliente_id}/tarefas?tarefa=${t.id}`}>
+                  <span className="urgente-numero">{i + 1}</span>
+                  <span className="urgente-texto">
+                    <span className="minha-tarefa-titulo">{t.titulo}</span>
+                    <span className="urgente-detalhes">
+                      <span className="urgente-cliente">
+                        <i className="ponto" style={{ background: t.clientes?.cor || 'var(--texto-suave)' }} />
+                        {t.clientes?.nome}
+                      </span>
+                      <span className="urgente-motivo">{t.motivo}</span>
+                      {['alta', 'urgente'].includes(t.prioridade) && (
+                        <span className={`selo-prioridade prioridade-${t.prioridade}`}>{PRIORIDADES[t.prioridade]}</span>
+                      )}
+                    </span>
+                  </span>
+                </Link>
+              </li>
+            )
+          })}
+        </ol>
+      )}
+      {ordenadas.length > MOSTRAR_URGENTES && (
+        <button className="botao botao-secundario botao-pequeno" onClick={() => setVerTodas(!verTodas)}>
+          {verTodas ? 'Mostrar só as primeiras' : `Ver todas (${ordenadas.length})`}
+        </button>
       )}
     </section>
   )
@@ -401,6 +520,8 @@ export default function Inicio() {
         <p className="sobretitulo">{new Date().toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
         <h1>{saudacao()}{primeiroNome ? `, ${primeiroNome}` : ''}</h1>
       </header>
+
+      <PorOndeComecar key={`urgentes-${versao}`} usuarioId={session.user.id} />
 
       {permissoes.financeiro_liberado && <AvisosGestao />}
 
