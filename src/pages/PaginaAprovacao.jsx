@@ -522,8 +522,7 @@ function EstiloAprovacao() {
         border-radius: 12px; overflow: hidden;
       }
       .apr-mini .apr-galeria { border-radius: 0; }
-      .apr-mini .apr-slide { aspect-ratio: 1 / 1; overflow: hidden; }
-      .apr-mini .apr-slide img, .apr-mini .apr-slide video { height: 100%; object-fit: cover; }
+      .apr-aprovados-grade { align-items: start; }
       .apr-mini-info { padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; }
       .apr-mini-ok { font-size: 12px; color: #4A6FA5; }
 
