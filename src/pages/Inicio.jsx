@@ -201,23 +201,36 @@ function PorOndeComecar({ usuarioId }) {
           </Link>
 
           {demais.length > 0 && (
-            <ol className="trilha-urgentes">
-              {demais.map((t, i) => {
-                const anterior = i === 0 ? primeira : demais[i - 1]
+            <div className="quadros-urgencia">
+              {Object.entries(FAIXAS).map(([faixa, nome]) => {
+                const daFaixa = demais.map((t, i) => ({ ...t, numero: i + 2 })).filter((t) => t.faixa === faixa)
                 return (
-                  <li key={t.id} className={`urgente-${t.faixa}`}>
-                    {anterior.faixa !== t.faixa && <span className="faixa-urgencia">{FAIXAS[t.faixa]}</span>}
-                    <Link to={`/clientes/${t.cliente_id}/tarefas?tarefa=${t.id}`}>
-                      <span className="urgente-numero">{i + 2}</span>
-                      <span className="urgente-texto">
-                        <span className="urgente-titulo">{t.titulo}</span>
-                        <DetalhesUrgencia t={t} />
-                      </span>
-                    </Link>
-                  </li>
+                  <div key={faixa} className={`quadro-urgencia urgente-${faixa}`}>
+                    <div className="quadro-urgencia-topo">
+                      <span className="faixa-urgencia">{nome}</span>
+                      <span className="quadro-urgencia-qtd">{daFaixa.length}</span>
+                    </div>
+                    {daFaixa.length === 0 ? (
+                      <p className="texto-suave quadro-urgencia-vazio">Nada aqui.</p>
+                    ) : (
+                      <ol className="lista-quadro-urgencia">
+                        {daFaixa.map((t) => (
+                          <li key={t.id}>
+                            <Link to={`/clientes/${t.cliente_id}/tarefas?tarefa=${t.id}`}>
+                              <span className="urgente-numero">{t.numero}</span>
+                              <span className="urgente-texto">
+                                <span className="urgente-titulo">{t.titulo}</span>
+                                <DetalhesUrgencia t={t} />
+                              </span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ol>
+                    )}
+                  </div>
                 )
               })}
-            </ol>
+            </div>
           )}
         </>
       )}
