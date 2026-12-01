@@ -153,52 +153,95 @@ function PorOndeComecar({ usuarioId }) {
     .sort((a, b) => b.pontos - a.pontos || (a.prazo || '9').localeCompare(b.prazo || '9') || a.titulo.localeCompare(b.titulo))
   const visiveis = verTodas ? ordenadas : ordenadas.slice(0, MOSTRAR_URGENTES)
 
+  const contagem = (faixa) => ordenadas.filter((t) => t.faixa === faixa).length
+  const resumo = [
+    { faixa: 'agora', qtd: contagem('agora'), texto: 'para já' },
+    { faixa: 'hoje', qtd: contagem('hoje'), texto: 'para hoje' },
+    { faixa: 'semana', qtd: contagem('semana'), texto: 'na sequência' },
+  ].filter((r) => r.qtd > 0)
+  const [primeira, ...demais] = visiveis
+
   return (
     <section className="cartao secao por-onde-comecar">
-      <div className="linha-topo">
-        <h2>Por onde começar</h2>
-        <label className="alternar-minhas">
-          <input type="checkbox" checked={soMinhas} onChange={alternarSoMinhas} /> Só as minhas
+      <div className="comecar-topo">
+        <div>
+          <h2>Por onde começar</h2>
+          <p className="texto-suave urgentes-explica">Uma de cada vez, de cima para baixo.</p>
+        </div>
+        <label className={`alternar-minhas ${soMinhas ? 'ligado' : ''}`}>
+          <input type="checkbox" checked={soMinhas} onChange={alternarSoMinhas} />
+          <span className="alternar-trilho"><span /></span>
+          Só as minhas
         </label>
       </div>
-      <p className="texto-suave urgentes-explica">Uma de cada vez, de cima para baixo. A ordem junta o prazo e a prioridade de cada tarefa.</p>
+
+      {resumo.length > 0 && (
+        <div className="resumo-urgencia">
+          {resumo.map((r) => (
+            <span key={r.faixa} className={`chip-urgencia urgente-${r.faixa}`}><i />{r.qtd} {r.texto}</span>
+          ))}
+        </div>
+      )}
 
       {ordenadas.length === 0 ? (
-        <p className="texto-suave">Nada vence nos próximos 7 dias e não há tarefa alta ou urgente. Pode escolher com calma.</p>
+        <div className="comecar-vazio">
+          <Icone nome="confirmar" tamanho={22} />
+          <p>Nada vence nos próximos 7 dias e não há tarefa alta ou urgente. Pode escolher com calma.</p>
+        </div>
       ) : (
-        <ol className="lista-urgentes">
-          {visiveis.map((t, i) => {
-            const novaFaixa = i === 0 || visiveis[i - 1].faixa !== t.faixa
-            return (
-              <li key={t.id} className={`urgente-${t.faixa}`}>
-                {novaFaixa && <span className="faixa-urgencia">{FAIXAS[t.faixa]}</span>}
-                <Link to={`/clientes/${t.cliente_id}/tarefas?tarefa=${t.id}`}>
-                  <span className="urgente-numero">{i + 1}</span>
-                  <span className="urgente-texto">
-                    <span className="minha-tarefa-titulo">{t.titulo}</span>
-                    <span className="urgente-detalhes">
-                      <span className="urgente-cliente">
-                        <i className="ponto" style={{ background: t.clientes?.cor || 'var(--texto-suave)' }} />
-                        {t.clientes?.nome}
+        <>
+          <Link to={`/clientes/${primeira.cliente_id}/tarefas?tarefa=${primeira.id}`} className={`tarefa-destaque urgente-${primeira.faixa}`}>
+            <span className="destaque-numero">1</span>
+            <span className="destaque-texto">
+              <span className="destaque-sobre">Comece por aqui</span>
+              <strong className="destaque-titulo">{primeira.titulo}</strong>
+              <DetalhesUrgencia t={primeira} />
+            </span>
+            <span className="destaque-seta"><Icone nome="avancar" tamanho={20} /></span>
+          </Link>
+
+          {demais.length > 0 && (
+            <ol className="trilha-urgentes">
+              {demais.map((t, i) => {
+                const anterior = i === 0 ? primeira : demais[i - 1]
+                return (
+                  <li key={t.id} className={`urgente-${t.faixa}`}>
+                    {anterior.faixa !== t.faixa && <span className="faixa-urgencia">{FAIXAS[t.faixa]}</span>}
+                    <Link to={`/clientes/${t.cliente_id}/tarefas?tarefa=${t.id}`}>
+                      <span className="urgente-numero">{i + 2}</span>
+                      <span className="urgente-texto">
+                        <span className="urgente-titulo">{t.titulo}</span>
+                        <DetalhesUrgencia t={t} />
                       </span>
-                      <span className="urgente-motivo">{t.motivo}</span>
-                      {['alta', 'urgente'].includes(t.prioridade) && (
-                        <span className={`selo-prioridade prioridade-${t.prioridade}`}>{PRIORIDADES[t.prioridade]}</span>
-                      )}
-                    </span>
-                  </span>
-                </Link>
-              </li>
-            )
-          })}
-        </ol>
+                    </Link>
+                  </li>
+                )
+              })}
+            </ol>
+          )}
+        </>
       )}
       {ordenadas.length > MOSTRAR_URGENTES && (
-        <button className="botao botao-secundario botao-pequeno" onClick={() => setVerTodas(!verTodas)}>
+        <button className="botao botao-secundario botao-pequeno ver-todas" onClick={() => setVerTodas(!verTodas)}>
           {verTodas ? 'Mostrar só as primeiras' : `Ver todas (${ordenadas.length})`}
         </button>
       )}
     </section>
+  )
+}
+
+function DetalhesUrgencia({ t }) {
+  return (
+    <span className="urgente-detalhes">
+      <span className="urgente-cliente">
+        <i className="ponto" style={{ background: t.clientes?.cor || 'var(--texto-suave)' }} />
+        {t.clientes?.nome}
+      </span>
+      <span className="urgente-motivo">{t.motivo}</span>
+      {['alta', 'urgente'].includes(t.prioridade) && (
+        <span className={`selo-prioridade prioridade-${t.prioridade}`}>{PRIORIDADES[t.prioridade]}</span>
+      )}
+    </span>
   )
 }
 

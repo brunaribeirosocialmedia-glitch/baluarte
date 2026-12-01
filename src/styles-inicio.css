@@ -73,26 +73,73 @@
 .avisos-gestao .selo-lancamento { white-space: nowrap; }
 
 /* Por onde começar: tarefas numa ordem só */
-.por-onde-comecar .linha-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.alternar-minhas { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; color: var(--texto-suave); cursor: pointer; }
-.urgentes-explica { font-size: 0.85rem; margin: 0; }
-.lista-urgentes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.lista-urgentes li { --cor-urgencia: var(--texto-suave); }
-.lista-urgentes li.urgente-agora { --cor-urgencia: var(--erro); }
-.lista-urgentes li.urgente-hoje { --cor-urgencia: #b87900; }
-[data-theme='escuro'] .lista-urgentes li.urgente-hoje { --cor-urgencia: #f2b84b; }
-.faixa-urgencia { display: block; margin: 14px 0 4px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cor-urgencia); }
-.lista-urgentes li:first-child .faixa-urgencia { margin-top: 4px; }
-.lista-urgentes a { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-left: 3px solid var(--cor-urgencia); border-radius: 0 8px 8px 0; }
-.lista-urgentes a:hover { background: var(--realce); }
-.lista-urgentes a:hover .minha-tarefa-titulo { text-decoration: underline; text-underline-offset: 3px; }
-.urgente-numero { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--realce); font-weight: 800; font-variant-numeric: tabular-nums; }
-.lista-urgentes li:first-child .urgente-numero { background: var(--destaque); color: var(--destaque-texto); }
+.por-onde-comecar { --cor-agora: var(--erro); --cor-hoje: #c98a00; --cor-semana: #7c6cf2; }
+[data-theme='escuro'] .por-onde-comecar { --cor-hoje: #f2b84b; --cor-semana: #a99cff; }
+.urgente-agora { --cor-urgencia: var(--cor-agora); }
+.urgente-hoje { --cor-urgencia: var(--cor-hoje); }
+.urgente-semana { --cor-urgencia: var(--cor-semana); }
+
+.comecar-topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.comecar-topo h2 { margin: 0; }
+.urgentes-explica { font-size: 0.85rem; margin: 2px 0 0; }
+
+/* Interruptor "Só as minhas" */
+.alternar-minhas { display: inline-flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 600; color: var(--texto-suave); cursor: pointer; user-select: none; }
+.alternar-minhas input { position: absolute; opacity: 0; pointer-events: none; }
+.alternar-trilho { position: relative; width: 34px; height: 20px; border-radius: 999px; background: var(--realce); border: 1px solid var(--borda); transition: background 0.2s; }
+.alternar-trilho span { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--texto-suave); transition: transform 0.2s, background 0.2s; }
+.alternar-minhas.ligado { color: var(--texto); }
+.alternar-minhas.ligado .alternar-trilho { background: var(--destaque); border-color: var(--destaque); }
+.alternar-minhas.ligado .alternar-trilho span { transform: translateX(14px); background: var(--destaque-texto); }
+.alternar-minhas input:focus-visible + .alternar-trilho { outline: 2px solid var(--destaque); outline-offset: 2px; }
+
+/* Resumo em chips */
+.resumo-urgencia { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-urgencia { display: inline-flex; align-items: center; gap: 7px; padding: 5px 12px; border-radius: 999px; font-size: 0.82rem; font-weight: 700; color: var(--cor-urgencia); background: color-mix(in srgb, var(--cor-urgencia) 12%, transparent); }
+.chip-urgencia i { width: 8px; height: 8px; border-radius: 50%; background: var(--cor-urgencia); }
+
+/* Tarefa nº 1 */
+.tarefa-destaque {
+  display: flex; align-items: center; gap: 16px; padding: 18px 20px; border-radius: 14px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--cor-urgencia) 16%, var(--superficie)) 0%, var(--superficie-2) 100%);
+  border: 1px solid color-mix(in srgb, var(--cor-urgencia) 35%, transparent);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.tarefa-destaque:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--cor-urgencia) 60%, transparent); }
+.destaque-numero { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--cor-urgencia); color: #fff; font-size: 1.25rem; font-weight: 800; box-shadow: 0 0 0 5px color-mix(in srgb, var(--cor-urgencia) 18%, transparent); }
+[data-theme='escuro'] .destaque-numero { color: #040022; }
+.destaque-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.destaque-sobre { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--cor-urgencia); }
+.destaque-titulo { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.01em; line-height: 1.3; }
+.destaque-seta { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--superficie); color: var(--texto); transition: transform 0.15s; }
+.tarefa-destaque:hover .destaque-seta { transform: translateX(3px); }
+
+/* Trilha com as próximas */
+.trilha-urgentes { list-style: none; margin: 0; padding: 0; position: relative; display: flex; flex-direction: column; }
+.trilha-urgentes::before { content: ''; position: absolute; left: 25px; top: 8px; bottom: 18px; border-left: 2px dashed var(--borda); }
+.faixa-urgencia { position: relative; display: inline-flex; align-items: center; margin: 12px 0 2px 10px; padding: 3px 10px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cor-urgencia); background: var(--superficie); border: 1px solid color-mix(in srgb, var(--cor-urgencia) 40%, transparent); }
+.trilha-urgentes a { position: relative; display: flex; align-items: center; gap: 14px; padding: 8px 10px; border-radius: 10px; transition: background 0.15s; }
+.trilha-urgentes a:hover { background: var(--realce); }
+.trilha-urgentes a:hover .urgente-titulo { text-decoration: underline; text-underline-offset: 3px; }
+.urgente-numero { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; font-weight: 800; font-size: 0.9rem; font-variant-numeric: tabular-nums; color: var(--cor-urgencia); background: color-mix(in srgb, var(--cor-urgencia) 14%, var(--superficie)); border: 2px solid var(--superficie); }
 .urgente-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.urgente-texto .minha-tarefa-titulo { white-space: normal; }
+.urgente-titulo { font-weight: 700; line-height: 1.3; }
 .urgente-detalhes { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; font-size: 0.8rem; color: var(--texto-suave); }
 .urgente-cliente { display: inline-flex; align-items: center; gap: 6px; }
-.urgente-motivo { font-weight: 600; color: var(--cor-urgencia); }
+.urgente-motivo { font-weight: 700; color: var(--cor-urgencia); }
 .selo-prioridade { padding: 1px 8px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; background: var(--realce); color: var(--texto); }
 .selo-prioridade.prioridade-urgente { background: var(--erro-fundo); color: var(--erro); }
-.por-onde-comecar > .botao { align-self: flex-start; }
+
+.comecar-vazio { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-radius: 12px; background: color-mix(in srgb, var(--ok) 10%, transparent); color: var(--ok); }
+.comecar-vazio p { margin: 0; color: var(--texto); }
+.ver-todas { align-self: flex-start; }
+
+@media (max-width: 600px) {
+  .tarefa-destaque { padding: 14px; gap: 12px; }
+  .destaque-numero { width: 38px; height: 38px; font-size: 1.1rem; }
+  .destaque-titulo { font-size: 1.02rem; }
+  .destaque-seta { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tarefa-destaque, .destaque-seta, .alternar-trilho span { transition: none; }
+}
