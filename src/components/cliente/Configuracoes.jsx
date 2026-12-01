@@ -160,7 +160,7 @@ export default function Configuracoes() {
         )}
         <style>{`
           .link-aprovacao { display: flex; gap: 8px; align-items: center; margin: 4px 0 12px; }
-          .link-aprovacao input { flex: 1; font-size: 13px; padding: 9px 11px; border: 1px solid var(--borda, #e1e1e1); border-radius: 9px; color: var(--texto-suave, #666); background: var(--fundo-suave, #fafafc); }
+          .link-aprovacao input { flex: 1; font-size: 13px; padding: 9px 11px; border: 1px solid var(--borda, #e1e1e1); border-radius: 9px; color: var(--texto-suave, #666); background: var(--superficie-2); }
           .confirma-regen { margin-top: 8px; }
           .confirma-regen .linha-botoes { display: flex; gap: 8px; margin-top: 8px; }
         `}</style>

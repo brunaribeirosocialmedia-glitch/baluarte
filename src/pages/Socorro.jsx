@@ -447,7 +447,7 @@ function EstiloSocorro() {
       .socorro-topo p { margin: 4px 0 0; max-width: 46ch; }
 
       .socorro-busca { display: flex; align-items: center; gap: 10px; margin: 20px 0 14px; padding: 0 14px;
-        border: 1px solid var(--borda, #e1e1e1); border-radius: 12px; background: var(--fundo-suave, #fafafc); color: var(--texto-suave, #888); }
+        border: 1px solid var(--borda, #e1e1e1); border-radius: 12px; background: var(--superficie-2); color: var(--texto-suave, #888); }
       .socorro-busca input { flex: 1; border: none; background: none; padding: 12px 0; font-family: inherit; font-size: 15px; color: var(--texto, #040022); }
       .socorro-busca input:focus { outline: none; }
 

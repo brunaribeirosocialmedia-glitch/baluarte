@@ -212,8 +212,16 @@ export default function TarefaModal({ tarefa, colunas, pessoas, etiquetas, aoMud
         {/* ---- A peça: o que o cliente vê e aprova ---- */}
         <div className="campo peca-bloco">
           <style>{`
-            .peca-bloco { border: 1px solid var(--borda, #e1e1e1); border-radius: 12px; padding: 16px; background: var(--fundo-suave, #fafafc); }
-            .peca-bloco-titulo { display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: 14px; color: var(--texto, #040022); }
+            /* Cinza escuro com letra branca nos dois temas: era fundo branco com letra clara, difícil de ler */
+            .peca-bloco { border: 1px solid #4a4960; border-radius: 12px; padding: 16px; background: #2c2b3a; color: #ffffff; }
+            .peca-bloco-titulo { display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: 14px; color: #ffffff; }
+            .peca-bloco .texto-suave, .peca-bloco small, .peca-bloco .campo > span { color: #e4e3ef; }
+            .peca-bloco textarea, .peca-bloco select { background: #1d1c28; color: #ffffff; border-color: #5c5b75; }
+            .peca-bloco option { background: #1d1c28; color: #ffffff; }
+            .peca-bloco textarea::placeholder { color: #b8b7ca; opacity: 1; }
+            .peca-bloco textarea:focus, .peca-bloco select:focus { border-color: #ffffff; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.15); }
+            .peca-bloco .botao-secundario { color: #ffffff; border-color: #6d6c88; background: transparent; }
+            .peca-bloco .botao-secundario:hover { background: rgba(255, 255, 255, 0.08); }
             .peca-bloco .campo { margin-top: 12px; }
             .peca-bloco .campo:first-of-type { margin-top: 10px; }
           `}</style>
