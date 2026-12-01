@@ -66,6 +66,72 @@ function Galeria({ midias }) {
   )
 }
 
+// ------- Exemplo de feed: como as artes ficam juntas no perfil -------
+// Instagram mostra o perfil em grade de 3 colunas com recorte 3:4; a mais nova fica no canto de cima à esquerda.
+// Entram as peças em aprovação (mais novas) e as aprovadas; story não aparece no feed.
+function primeiraMidia(p) {
+  return [...(p.midias || [])].sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0))[0]
+}
+
+function ExemploFeed({ nomeCliente, pendentes, aprovados }) {
+  const pecas = [
+    ...pendentes.map((p) => ({ ...p, situacao: 'nova' })),
+    ...aprovados.map((p) => ({ ...p, situacao: 'aprovada' })),
+  ].filter((p) => p.formato !== 'story' && primeiraMidia(p))
+  if (pecas.length === 0) return null
+
+  // completa a última linha para a grade não ficar torta
+  const vazios = (3 - (pecas.length % 3)) % 3
+
+  function irPara(p) {
+    if (p.situacao !== 'nova') return
+    const el = document.getElementById(`peca-${p.id}`)
+    if (!el) return
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    el.classList.add('is-destacado')
+    setTimeout(() => el.classList.remove('is-destacado'), 1600)
+  }
+
+  return (
+    <section className="apr-feed" aria-label="Exemplo de feed">
+      <div className="apr-feed-topo">
+        <h2>Exemplo de feed</h2>
+        <p>Assim as artes ficam juntas no seu perfil. As marcadas como “Nova” estão esperando a sua aprovação; toque numa delas para ver os detalhes.</p>
+      </div>
+      <div className="apr-feed-perfil">
+        <span className="apr-feed-avatar">{(nomeCliente || '?').replace('@', '').charAt(0).toUpperCase()}</span>
+        <span className="apr-feed-nome">{nomeCliente}</span>
+      </div>
+      <div className="apr-feed-abas"><span>Publicações</span></div>
+      <div className="apr-feed-grade">
+        {pecas.map((p) => {
+          const m = primeiraMidia(p)
+          const carrossel = (p.midias || []).length > 1
+          return (
+            <button type="button" key={p.id} className="apr-feed-item" onClick={() => irPara(p)} title={p.titulo || ''}>
+              {m.tipo === 'video'
+                ? <video src={`${publico(m.caminho)}#t=0.1`} muted playsInline preload="metadata" />
+                : <img src={publico(m.caminho)} alt={p.titulo || 'Arte'} loading="lazy" />}
+              <span className={`apr-feed-selo ${p.situacao === 'aprovada' ? 'is-aprovada' : ''}`}>
+                {p.situacao === 'nova' ? 'Nova' : '✓'}
+              </span>
+              {carrossel && (
+                <svg className="apr-feed-icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-label="Carrossel">
+                  <rect x="7" y="7" width="13" height="13" rx="2" /><path d="M4 16V6a2 2 0 0 1 2-2h10" />
+                </svg>
+              )}
+              {!carrossel && m.tipo === 'video' && (
+                <svg className="apr-feed-icone" viewBox="0 0 24 24" fill="currentColor" aria-label="Vídeo"><path d="M8 5v14l11-7z" /></svg>
+              )}
+            </button>
+          )
+        })}
+        {Array.from({ length: vazios }, (_, i) => <span key={`v${i}`} className="apr-feed-vazio" />)}
+      </div>
+    </section>
+  )
+}
+
 // ------- Comentários de uma peça -------
 function Comentarios({ lista }) {
   if (!lista?.length) return null
@@ -110,7 +176,7 @@ function CartaoPeca({ token, peca, nomeCliente, aoAprovar }) {
   }
 
   return (
-    <article className="apr-cartao">
+    <article className="apr-cartao" id={`peca-${peca.id}`} style={{ scrollMarginTop: 16 }}>
       <Galeria midias={peca.midias} />
 
       <div className="apr-corpo">
@@ -216,6 +282,8 @@ export default function PaginaAprovacao({ token }) {
           <PerguntaNome aoSalvar={salvarNome} />
         </div>
       )}
+
+      <ExemploFeed nomeCliente={dados.cliente?.nome} pendentes={pendentes} aprovados={aprovados} />
 
       {pendentes.length === 0 ? (
         <p className="apr-vazio">Nenhuma peça aguardando a sua aprovação no momento. ✦</p>
@@ -336,20 +404,55 @@ function EstiloAprovacao() {
         border-radius: 18px; overflow: hidden; box-shadow: 0 1px 2px rgba(4,0,34,0.04);
       }
 
-      .apr-galeria { position: relative; background: #0f0a2e; }
+      /* A arte aparece no tamanho dela, como vai ao feed, sem faixa colorida em volta */
+      .apr-galeria { position: relative; background: var(--branco); }
       .apr-trilho {
-        display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+        display: flex; align-items: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
       }
       .apr-trilho::-webkit-scrollbar { display: none; }
-      .apr-slide {
-        flex: 0 0 100%; scroll-snap-align: center; aspect-ratio: 4 / 5;
-        background: #0f0a2e; display: flex; align-items: center; justify-content: center;
-      }
-      .apr-slide img, .apr-slide video { width: 100%; height: 100%; object-fit: contain; display: block; }
+      .apr-slide { flex: 0 0 100%; scroll-snap-align: center; }
+      .apr-slide img, .apr-slide video { width: 100%; height: auto; display: block; }
+      .apr-slide video { max-height: 80vh; background: #000; }
       .apr-sem-midia {
         aspect-ratio: 4 / 5; display: flex; align-items: center; justify-content: center;
-        color: var(--cinza); font-size: 14px; background: #0f0a2e;
+        color: var(--cinza); font-size: 14px; background: #F1F2F6;
       }
+
+      /* Exemplo de feed: grade como o perfil do Instagram */
+      .apr-feed {
+        background: var(--branco); border: 1px solid var(--cinza-claro); border-radius: 18px;
+        padding: 18px 0 0; margin-bottom: 28px; overflow: hidden;
+      }
+      .apr-feed-topo { padding: 0 18px; }
+      .apr-feed-topo h2 { font-family: 'Alice', Georgia, serif; font-weight: 400; font-size: 18px; margin: 0; color: var(--tinta); }
+      .apr-feed-topo p { margin: 4px 0 0; font-size: 13px; color: #6b6880; line-height: 1.5; }
+      .apr-feed-perfil { display: flex; align-items: center; gap: 12px; padding: 16px 18px 14px; }
+      .apr-feed-avatar {
+        flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+        background: var(--tinta); color: #fff; font-family: 'Alice', Georgia, serif; font-size: 20px;
+        box-shadow: 0 0 0 2px var(--branco), 0 0 0 4px var(--cinza-claro);
+      }
+      .apr-feed-nome { font-size: 15px; color: var(--tinta); font-weight: 600; }
+      .apr-feed-abas { display: flex; justify-content: center; border-top: 1px solid var(--cinza-claro); }
+      .apr-feed-abas span { padding: 10px 0; border-top: 1px solid var(--tinta); margin-top: -1px; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tinta); }
+      .apr-feed-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; }
+      .apr-feed-item {
+        position: relative; aspect-ratio: 3 / 4; padding: 0; border: none; cursor: pointer;
+        background: #F1F2F6; overflow: hidden; display: block;
+      }
+      .apr-feed-item img, .apr-feed-item video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+      .apr-feed-item:focus-visible { outline: 2px solid var(--tinta); outline-offset: -2px; }
+      .apr-feed-selo {
+        position: absolute; left: 6px; top: 6px; padding: 2px 8px; border-radius: 999px;
+        background: rgba(255,255,255,0.92); color: var(--tinta); font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+      }
+      .apr-feed-selo.is-aprovada { background: rgba(4,0,34,0.72); color: #fff; }
+      .apr-feed-icone {
+        position: absolute; right: 6px; top: 6px; width: 18px; height: 18px; color: #fff;
+        filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5));
+      }
+      .apr-feed-vazio { aspect-ratio: 3 / 4; background: #F6F7FA; }
+      .apr-cartao.is-destacado { box-shadow: 0 0 0 3px var(--tinta); transition: box-shadow .3s; }
       .apr-pontos {
         position: absolute; bottom: 12px; left: 0; right: 0;
         display: flex; justify-content: center; gap: 6px;
@@ -419,7 +522,8 @@ function EstiloAprovacao() {
         border-radius: 12px; overflow: hidden;
       }
       .apr-mini .apr-galeria { border-radius: 0; }
-      .apr-mini .apr-slide { aspect-ratio: 1 / 1; }
+      .apr-mini .apr-slide { aspect-ratio: 1 / 1; overflow: hidden; }
+      .apr-mini .apr-slide img, .apr-mini .apr-slide video { height: 100%; object-fit: cover; }
       .apr-mini-info { padding: 8px 10px; display: flex; align-items: center; justify-content: space-between; }
       .apr-mini-ok { font-size: 12px; color: #4A6FA5; }
 
