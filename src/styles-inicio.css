@@ -18,6 +18,13 @@
 .pendencia-nome { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; min-width: 0; }
 .pendencia-qtd { font-size: 0.82rem; white-space: nowrap; }
 .pendencia-qtd .atrasado { color: var(--erro); font-weight: 600; }
+/* Comercial: o próximo passo pode ser longo, então o texto quebra linha em vez de vazar do cartão */
+.lista-contatar a { flex-wrap: wrap; row-gap: 2px; }
+.lista-contatar .pendencia-nome { overflow-wrap: anywhere; }
+.lista-contatar .pendencia-qtd { white-space: normal; text-align: right; min-width: 0; overflow-wrap: anywhere; }
+.lista-contatar .pendencia-qtd .atrasado { white-space: nowrap; }
+.secao .legenda-grafico { flex-wrap: wrap; row-gap: 6px; }
+.painel > * { min-width: 0; }
 
 /* Agenda da semana (calendário) */
 .agenda-topo { display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; }
@@ -63,6 +70,9 @@
 @media (max-width: 560px) {
   .contagem { padding: 10px; }
   .contagem strong { font-size: 1.3rem; }
+  /* No celular: empresa em cima, próximo passo e prazo embaixo */
+  .lista-contatar a { flex-direction: column; align-items: flex-start; }
+  .lista-contatar .pendencia-qtd { text-align: left; }
 }
 
 /* Avisos da Gestão (sem valores) */

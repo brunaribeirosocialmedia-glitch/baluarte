@@ -388,7 +388,7 @@ function ResumoProspeccao() {
       {contatar.length === 0 ? (
         <p className="texto-suave">Nenhum retorno para hoje.</p>
       ) : (
-        <ul className="lista-pendencias">
+        <ul className="lista-pendencias lista-contatar">
           {contatar.map((p) => (
             <li key={p.id}>
               <Link to={`/comercial/${p.id}`}>
