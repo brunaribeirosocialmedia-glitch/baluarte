@@ -62,9 +62,17 @@ export default function AreaProtegida({ area, children }) {
           <p className="texto-suave">Área protegida. Digite o código de acesso para continuar.</p>
           <label className="campo">
             <span>Código de acesso</span>
+            {/* Campo de texto com bolinhas (e não type="password") para o navegador não preencher com a senha de login salva */}
             <input
-              type="password"
+              type="text"
+              name="codigo-area"
               autoComplete="off"
+              autoCapitalize="off"
+              autoCorrect="off"
+              spellCheck={false}
+              data-1p-ignore
+              data-lpignore="true"
+              style={{ WebkitTextSecurity: 'disc' }}
               autoFocus
               value={codigo}
               onChange={(e) => setCodigo(e.target.value)}
