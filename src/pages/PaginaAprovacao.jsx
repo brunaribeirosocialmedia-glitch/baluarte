@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { supabase, configurado } from '../lib/supabase'
 
 /*
@@ -29,19 +29,38 @@ function formatarData(iso) {
 }
 
 // ------- Galeria de mídias (imagem única, carrossel ou vídeo) -------
-function Galeria({ midias }) {
+// Com `setas`, mostra botões ‹ › e o contador 1/N (útil no computador, onde não dá para arrastar com o dedo).
+function Galeria({ midias, setas = false }) {
   const itens = useMemo(
     () => [...(midias || [])].sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0)),
     [midias],
   )
   const [ativo, setAtivo] = useState(0)
+  const trilho = useRef(null)
 
   if (!itens.length) return <div className="apr-sem-midia">Sem arte anexada</div>
 
+  function irPara(i) {
+    const el = trilho.current
+    if (el) el.scrollTo({ left: i * el.clientWidth, behavior: 'smooth' })
+  }
+
   return (
     <div className="apr-galeria">
+      {setas && itens.length > 1 && (
+        <>
+          <span className="apr-contador">{ativo + 1}/{itens.length}</span>
+          {ativo > 0 && (
+            <button type="button" className="apr-seta apr-seta-esq" onClick={() => irPara(ativo - 1)} aria-label="Anterior">‹</button>
+          )}
+          {ativo < itens.length - 1 && (
+            <button type="button" className="apr-seta apr-seta-dir" onClick={() => irPara(ativo + 1)} aria-label="Próxima">›</button>
+          )}
+        </>
+      )}
       <div
         className="apr-trilho"
+        ref={trilho}
         onScroll={(e) => {
           const i = Math.round(e.target.scrollLeft / e.target.clientWidth)
           if (i !== ativo) setAtivo(i)
@@ -73,7 +92,48 @@ function primeiraMidia(p) {
   return [...(p.midias || [])].sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0))[0]
 }
 
+// ------- Prévia de um post do feed (janela por cima da página) -------
+function PreviaPost({ peca, nomeCliente, aoFechar, aoIrAprovar }) {
+  useEffect(() => {
+    const tecla = (e) => { if (e.key === 'Escape') aoFechar() }
+    document.addEventListener('keydown', tecla)
+    const overflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden' // a página de trás não rola enquanto a prévia está aberta
+    return () => { document.removeEventListener('keydown', tecla); document.body.style.overflow = overflow }
+  }, [aoFechar])
+
+  return (
+    <div className="apr-previa-fundo" onClick={aoFechar}>
+      <div className="apr-previa" role="dialog" aria-modal="true" aria-label="Prévia do post" onClick={(e) => e.stopPropagation()}>
+        <div className="apr-previa-topo">
+          <span className="apr-feed-avatar apr-previa-avatar">{(nomeCliente || '?').replace('@', '').charAt(0).toUpperCase()}</span>
+          <span className="apr-feed-nome">{nomeCliente}</span>
+          <span className={`apr-previa-situacao ${peca.situacao === 'aprovada' ? 'is-aprovada' : ''}`}>
+            {peca.situacao === 'nova' ? 'Nova' : '✓ Aprovada'}
+          </span>
+          <button type="button" className="apr-previa-fechar" onClick={aoFechar} aria-label="Fechar">×</button>
+        </div>
+        <div className="apr-previa-rolagem">
+          <Galeria midias={peca.midias} setas />
+          <div className="apr-previa-texto">
+            {peca.legenda
+              ? <p className="apr-legenda"><b>{nomeCliente}</b> {peca.legenda}</p>
+              : <p className="apr-previa-sem-legenda">Sem legenda.</p>}
+            {peca.prazo && <p className="apr-prazo">Publicar em {formatarData(peca.prazo)}</p>}
+          </div>
+        </div>
+        {peca.situacao === 'nova' && (
+          <div className="apr-previa-rodape">
+            <button type="button" className="apr-botao-aprovar" onClick={aoIrAprovar}>Ir para aprovar ou comentar</button>
+          </div>
+        )}
+      </div>
+    </div>
+  )
+}
+
 function ExemploFeed({ nomeCliente, pendentes, aprovados }) {
+  const [abertaId, setAbertaId] = useState(null)
   const pecas = [
     ...pendentes.map((p) => ({ ...p, situacao: 'nova' })),
     ...aprovados.map((p) => ({ ...p, situacao: 'aprovada' })),
@@ -82,9 +142,9 @@ function ExemploFeed({ nomeCliente, pendentes, aprovados }) {
 
   // completa a última linha para a grade não ficar torta
   const vazios = (3 - (pecas.length % 3)) % 3
+  const aberta = pecas.find((p) => p.id === abertaId)
 
   function irPara(p) {
-    if (p.situacao !== 'nova') return
     const el = document.getElementById(`peca-${p.id}`)
     if (!el) return
     el.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -94,9 +154,17 @@ function ExemploFeed({ nomeCliente, pendentes, aprovados }) {
 
   return (
     <section className="apr-feed" aria-label="Exemplo de feed">
+      {aberta && (
+        <PreviaPost
+          peca={aberta}
+          nomeCliente={nomeCliente}
+          aoFechar={() => setAbertaId(null)}
+          aoIrAprovar={() => { setAbertaId(null); setTimeout(() => irPara(aberta), 50) }}
+        />
+      )}
       <div className="apr-feed-topo">
         <h2>Exemplo de feed</h2>
-        <p>Assim as artes ficam juntas no seu perfil. As marcadas como “Nova” estão esperando a sua aprovação; toque numa delas para ver os detalhes.</p>
+        <p>Assim as artes ficam juntas no seu perfil. Toque numa arte para ver o post: passar o carrossel e ler a legenda. As marcadas como “Nova” estão esperando a sua aprovação.</p>
       </div>
       <div className="apr-feed-perfil">
         <span className="apr-feed-avatar">{(nomeCliente || '?').replace('@', '').charAt(0).toUpperCase()}</span>
@@ -108,7 +176,7 @@ function ExemploFeed({ nomeCliente, pendentes, aprovados }) {
           const m = primeiraMidia(p)
           const carrossel = (p.midias || []).length > 1
           return (
-            <button type="button" key={p.id} className="apr-feed-item" onClick={() => irPara(p)} title={p.titulo || ''}>
+            <button type="button" key={p.id} className="apr-feed-item" onClick={() => setAbertaId(p.id)} title={p.titulo || ''}>
               {m.tipo === 'video'
                 ? <video src={`${publico(m.caminho)}#t=0.1`} muted playsInline preload="metadata" />
                 : <img src={publico(m.caminho)} alt={p.titulo || 'Arte'} loading="lazy" />}
@@ -452,6 +520,57 @@ function EstiloAprovacao() {
         filter: drop-shadow(0 1px 2px rgba(0,0,0,0.5));
       }
       .apr-feed-vazio { aspect-ratio: 3 / 4; background: #F6F7FA; }
+
+      /* Prévia do post: janela por cima da página */
+      .apr-previa-fundo {
+        position: fixed; inset: 0; z-index: 50; background: rgba(4,0,34,0.6);
+        display: flex; align-items: center; justify-content: center; padding: 16px;
+        animation: apr-aparece .15s ease-out;
+      }
+      @keyframes apr-aparece { from { opacity: 0; } }
+      .apr-previa {
+        width: 100%; max-width: 470px; max-height: calc(100dvh - 32px);
+        background: var(--branco); border-radius: 14px; overflow: hidden;
+        display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(4,0,34,0.35);
+      }
+      .apr-previa-topo {
+        flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+        border-bottom: 1px solid var(--cinza-claro);
+      }
+      .apr-previa-avatar { width: 32px; height: 32px; font-size: 14px; box-shadow: none; }
+      .apr-previa-topo .apr-feed-nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+      .apr-previa-situacao {
+        font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 9px;
+        border-radius: 999px; background: var(--cinza-claro); color: var(--tinta);
+      }
+      .apr-previa-situacao.is-aprovada { background: var(--tinta); color: #fff; }
+      .apr-previa-fechar {
+        flex: none; width: 34px; height: 34px; border: none; background: none; cursor: pointer;
+        font-size: 26px; line-height: 1; color: var(--tinta); border-radius: 50%;
+      }
+      .apr-previa-fechar:hover { background: #F1F2F6; }
+      .apr-previa-rolagem { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+      .apr-previa .apr-slide img { max-height: 70dvh; object-fit: contain; background: var(--branco); }
+      .apr-previa-texto { padding: 12px 16px 16px; }
+      .apr-previa-texto .apr-legenda { margin: 0; font-size: 14px; }
+      .apr-previa-texto .apr-prazo { margin: 10px 0 0; }
+      .apr-previa-sem-legenda { margin: 0; font-size: 13px; color: var(--cinza); }
+      .apr-previa-rodape { flex: none; padding: 0 16px 16px; }
+      .apr-previa-rodape .apr-botao-aprovar { margin-top: 0; }
+
+      /* Setas e contador do carrossel */
+      .apr-seta {
+        position: absolute; top: 50%; z-index: 2; transform: translateY(-50%);
+        width: 32px; height: 32px; border-radius: 50%; border: none; cursor: pointer;
+        background: rgba(255,255,255,0.9); color: var(--tinta); font-size: 22px; line-height: 1;
+        display: grid; place-items: center; padding: 0 0 3px; box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+      }
+      .apr-seta-esq { left: 10px; }
+      .apr-seta-dir { right: 10px; }
+      .apr-contador {
+        position: absolute; top: 10px; right: 10px; z-index: 2; padding: 3px 9px; border-radius: 999px;
+        background: rgba(4,0,34,0.7); color: #fff; font-size: 12px;
+      }
       .apr-cartao.is-destacado { box-shadow: 0 0 0 3px var(--tinta); transition: box-shadow .3s; }
       .apr-pontos {
         position: absolute; bottom: 12px; left: 0; right: 0;
