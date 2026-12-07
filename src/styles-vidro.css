@@ -1,0 +1,142 @@
+/* =====================================================================
+   Baluarte · visual de vidro
+   Camada por cima dos outros estilos: fundo com luz, superfícies
+   translúcidas e borda com brilho. Para voltar ao visual antigo,
+   basta tirar a linha `import './styles-vidro.css'` do main.jsx.
+   ===================================================================== */
+
+:root,
+[data-theme='escuro'] {
+  --superficie: rgba(255, 255, 255, 0.055);
+  --superficie-2: rgba(255, 255, 255, 0.07);
+  --superficie-solida: #0e0a3a;
+  --vidro-forte: rgba(12, 8, 50, 0.72);
+  --vidro-flutuante: rgba(16, 12, 60, 0.93);
+  --borda: rgba(255, 255, 255, 0.1);
+  --borda-forte: rgba(255, 255, 255, 0.22);
+  --texto-suave: #a9a7c6;
+  --realce: rgba(255, 255, 255, 0.08);
+  --brilho: inset 0 1px 0 rgba(255, 255, 255, 0.13);
+  --sombra: inset 0 1px 0 rgba(255, 255, 255, 0.13), 0 1px 2px rgba(0, 0, 0, 0.3), 0 18px 40px -12px rgba(0, 0, 0, 0.45);
+  --nav-ativo-fundo: rgba(255, 255, 255, 0.14);
+  --nav-ativo-texto: #ffffff;
+  --nav-ativo-sombra: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 8px 22px -10px rgba(133, 119, 245, 0.9);
+  --brilho-botao: 0 8px 26px -10px rgba(190, 180, 255, 0.75);
+  --luz-1: rgba(110, 90, 255, 0.42);
+  --luz-2: rgba(40, 130, 255, 0.28);
+  --luz-3: rgba(190, 80, 220, 0.22);
+  --veu-modal: rgba(4, 0, 34, 0.5);
+}
+
+[data-theme='claro'] {
+  --fundo: #eceef7;
+  --superficie: rgba(255, 255, 255, 0.62);
+  --superficie-2: rgba(255, 255, 255, 0.6);
+  --superficie-solida: #ffffff;
+  --vidro-forte: rgba(248, 248, 253, 0.78);
+  --vidro-flutuante: rgba(252, 252, 255, 0.95);
+  --borda: rgba(4, 0, 34, 0.09);
+  --borda-forte: rgba(4, 0, 34, 0.2);
+  --texto-suave: #57546f;
+  --realce: rgba(4, 0, 34, 0.05);
+  --brilho: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --sombra: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(4, 0, 34, 0.05), 0 18px 40px -16px rgba(40, 30, 120, 0.2);
+  --nav-ativo-fundo: var(--destaque);
+  --nav-ativo-texto: var(--destaque-texto);
+  --nav-ativo-sombra: 0 8px 22px -10px rgba(40, 30, 120, 0.7);
+  --brilho-botao: 0 8px 22px -10px rgba(40, 30, 120, 0.6);
+  --luz-1: rgba(120, 105, 255, 0.3);
+  --luz-2: rgba(70, 160, 255, 0.26);
+  --luz-3: rgba(225, 120, 215, 0.2);
+  --veu-modal: rgba(30, 26, 70, 0.3);
+}
+
+/* ---------- Fundo com luz (fica parado atrás de tudo) ---------- */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(60vw 55vh at 8% -8%, var(--luz-1), transparent 70%),
+    radial-gradient(55vw 50vh at 100% 0%, var(--luz-2), transparent 70%),
+    radial-gradient(60vw 55vh at 70% 108%, var(--luz-3), transparent 70%),
+    radial-gradient(45vw 45vh at -5% 95%, var(--luz-2), transparent 70%);
+}
+
+* { scrollbar-width: thin; scrollbar-color: var(--borda-forte) transparent; }
+
+/* as listas dos campos de escolha precisam de fundo sólido para dar leitura */
+select option, select optgroup { background-color: var(--superficie-solida); color: var(--texto); }
+
+/* ---------- Superfícies ---------- */
+.cartao { border-radius: 20px; }
+.coluna, .cartao-tarefa, .quadro-urgencia, .comentario-corpo { box-shadow: var(--brilho); }
+.coluna { border-radius: 18px; }
+.cartao-tarefa { border-radius: 13px; }
+
+.campo input, select, .busca, .botao { border-radius: 12px; }
+.botao-principal { box-shadow: var(--brilho-botao); }
+.botao-secundario { background: var(--superficie); box-shadow: var(--brilho); }
+.botao-salvar.salvo, .botao-salvar.salvo:disabled { box-shadow: 0 8px 22px -10px var(--ok); }
+
+.selo-cadeado, .atalho-icone, .avatar { box-shadow: var(--brilho); }
+.atalho-icone { border: 1px solid var(--borda); }
+
+/* ---------- Menu lateral: painel de vidro solto da borda ---------- */
+@media (min-width: 861px) {
+  .lateral, .app.menu-escondido .trilho-lateral {
+    top: 12px; height: calc(100vh - 24px); margin: 12px 0 12px 12px;
+    border: 1px solid var(--borda); border-radius: 24px;
+    box-shadow: var(--sombra);
+  }
+  .app.menu-escondido .trilho-lateral { border-radius: 20px; }
+}
+.nav-item { border-radius: 12px; }
+.nav-item.active {
+  background: var(--nav-ativo-fundo); color: var(--nav-ativo-texto);
+  box-shadow: var(--nav-ativo-sombra);
+}
+
+.faixa-protegida { background: var(--superficie); }
+
+/* ---------- Vidro fosco de verdade: só no que passa por cima do conteúdo ---------- */
+.painel-etiquetas.cartao, .dica-grafico {
+  background: var(--vidro-flutuante);
+  -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%);
+}
+
+.modal-fundo {
+  background: var(--veu-modal);
+  -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%);
+}
+.modal { background: var(--vidro-forte); border-color: var(--borda-forte); border-radius: 24px; }
+
+.barra-salvar {
+  bottom: 12px; padding: 12px 16px; padding-bottom: max(12px, env(safe-area-inset-bottom));
+  background: var(--vidro-forte); border: 1px solid var(--borda); border-radius: 16px;
+  box-shadow: var(--sombra);
+  -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%);
+}
+
+/* ---------- Ajustes de quem usava a superfície como cor sólida ---------- */
+.subaba.active { color: var(--destaque-texto); background: var(--destaque); border-color: var(--destaque); }
+.alternar-visao button.ativo { background: var(--nav-ativo-fundo); color: var(--nav-ativo-texto); box-shadow: var(--brilho); }
+
+/* calendários: cada dia vira uma plaquinha de vidro, separada pela luz do fundo */
+.grade-mes, .grade-semana { background: transparent; border-color: transparent; gap: 2px; }
+.dia.fora { background: color-mix(in srgb, var(--superficie) 45%, transparent); }
+
+/* ---------- Celular ---------- */
+@media (max-width: 860px) {
+  .topo-mobile, .lateral {
+    background: var(--vidro-forte);
+    -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%);
+  }
+  .lateral { background: var(--vidro-flutuante); border-radius: 0 24px 24px 0; }
+  .veu { background: var(--veu-modal); }
+}
+
+/* quem pediu menos transparência no aparelho recebe superfícies mais fechadas */
+@media (prefers-reduced-transparency: reduce) {
+  :root, [data-theme='escuro'] { --superficie: #0b0733; --superficie-2: #120d40; --vidro-forte: #0b0733; --vidro-flutuante: #100c3c; }
+  [data-theme='claro'] { --superficie: #ffffff; --superficie-2: #f7f7f9; --vidro-forte: #ffffff; --vidro-flutuante: #ffffff; }
+}

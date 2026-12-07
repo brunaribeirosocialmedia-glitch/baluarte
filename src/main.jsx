@@ -10,6 +10,7 @@ import './styles-area-cliente.css'
 import './styles-prospeccao.css'
 import './styles-financeiro.css'
 import './styles-inicio.css'
+import './styles-vidro.css'
 
 const raiz = ReactDOM.createRoot(document.getElementById('root'))
 
