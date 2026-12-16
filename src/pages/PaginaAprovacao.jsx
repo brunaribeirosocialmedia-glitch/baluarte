@@ -30,7 +30,7 @@ function formatarData(iso) {
 
 // ------- Galeria de mídias (imagem única, carrossel ou vídeo) -------
 // Com `setas`, mostra botões ‹ › e o contador 1/N (útil no computador, onde não dá para arrastar com o dedo).
-function Galeria({ midias, setas = false }) {
+function Galeria({ midias, setas = true }) {
   const itens = useMemo(
     () => [...(midias || [])].sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0)),
     [midias],
@@ -78,7 +78,7 @@ function Galeria({ midias, setas = false }) {
       </div>
       {itens.length > 1 && (
         <div className="apr-pontos">
-          {itens.map((_, i) => <span key={i} className={i === ativo ? 'is-ativo' : ''} />)}
+          {itens.map((_, i) => <span key={i} className={i === ativo ? 'is-ativo' : ''} onClick={() => irPara(i)} style={{ cursor: 'pointer' }} />)}
         </div>
       )}
     </div>
@@ -473,12 +473,12 @@ function EstiloAprovacao() {
       }
 
       /* A arte aparece no tamanho dela, como vai ao feed, sem faixa colorida em volta */
-      .apr-galeria { position: relative; background: var(--branco); }
+      .apr-galeria { position: relative; background: var(--branco); overflow: hidden; width: 100%; }
       .apr-trilho {
-        display: flex; align-items: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+        display: flex; flex-wrap: nowrap; align-items: flex-start; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; width: 100%;
       }
       .apr-trilho::-webkit-scrollbar { display: none; }
-      .apr-slide { flex: 0 0 100%; scroll-snap-align: center; }
+      .apr-slide { flex: 0 0 100%; min-width: 100%; scroll-snap-align: center; }
       .apr-slide img, .apr-slide video { width: 100%; height: auto; display: block; }
       .apr-slide video { max-height: 80vh; background: #000; }
       .apr-sem-midia {
